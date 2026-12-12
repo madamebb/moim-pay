@@ -176,11 +176,39 @@
       bottom: -20px;
       animation: floatSlow 5.6s ease-in-out infinite 0.4s;
     }
+    .sticker-puppy {
+      width: 54px;
+      right: -8px;
+      bottom: -18px;
+      animation: bobGentle 5.1s ease-in-out infinite 0.3s;
+    }
+    .sticker-chick {
+      width: 50px;
+      right: 88px;
+      top: -20px;
+      animation: floatSlow 4.6s ease-in-out infinite 0.7s;
+    }
+    .sticker-cake {
+      width: 52px;
+      left: -10px;
+      bottom: -18px;
+      animation: floatReverse 5.4s ease-in-out infinite 0.2s;
+    }
+    .sticker-star {
+      width: 54px;
+      right: 10px;
+      top: -22px;
+      animation: floatSlow 4.9s ease-in-out infinite 0.5s;
+    }
     @media (max-width: 480px) {
       .sticker-bunny { width: 48px; right: 74px; top: -18px; }
       .sticker-cat { width: 46px; right: -4px; bottom: -16px; }
       .sticker-bear { width: 52px; right: 8px; top: -20px; }
       .sticker-cloud { width: 48px; left: -6px; bottom: -16px; }
+      .sticker-puppy { width: 46px; right: -4px; bottom: -15px; }
+      .sticker-chick { width: 44px; right: 82px; top: -17px; }
+      .sticker-cake { width: 46px; left: -6px; bottom: -15px; }
+      .sticker-star { width: 46px; right: 6px; top: -18px; }
     }
 
     .hero-title-wrap {
@@ -900,6 +928,21 @@
       <!-- 왼쪽 열: 모임 정보 + 영수증 + 지출 내역 -->
       <div class="col">
         <section class="card">
+          <!-- 앞쪽 강아지 스티커 -->
+          <svg class="sticker-char sticker-puppy" viewBox="0 0 140 150" fill="none" aria-hidden="true">
+            <ellipse cx="32" cy="74" rx="14" ry="26" transform="rotate(14 32 74)" fill="#F9D5E5" stroke="#E85D99" stroke-width="3"/>
+            <ellipse cx="108" cy="74" rx="14" ry="26" transform="rotate(-14 108 74)" fill="#F9D5E5" stroke="#E85D99" stroke-width="3"/>
+            <ellipse cx="70" cy="80" rx="42" ry="37" fill="#FFF9FB" stroke="#E85D99" stroke-width="3"/>
+            <circle cx="53" cy="75" r="4.6" fill="#3B2442"/>
+            <circle cx="87" cy="75" r="4.6" fill="#3B2442"/>
+            <circle cx="51.5" cy="73.5" r="1.5" fill="#FFFFFF"/>
+            <circle cx="85.5" cy="73.5" r="1.5" fill="#FFFFFF"/>
+            <ellipse cx="43" cy="83" rx="6" ry="3.8" fill="#FFA4C8" opacity="0.8"/>
+            <ellipse cx="97" cy="83" rx="6" ry="3.8" fill="#FFA4C8" opacity="0.8"/>
+            <ellipse cx="70" cy="82" rx="5" ry="3.5" fill="#4A2E4B"/>
+            <path d="M64 88 Q70 94 76 88" stroke="#4A2E4B" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M70 112 C66 108 60 110 60 115 C60 120 70 126 70 126 C70 126 80 120 80 115 C80 110 74 108 70 112Z" fill="#EC5A9B"/>
+          </svg>
           <div class="card-head">
             <h2 class="card-title">📅 모임 정보 & 참석자</h2>
             <span class="pill" id="memberCountPill">0명</span>
@@ -931,6 +974,20 @@
         </section>
 
         <section class="card">
+          <!-- 앞쪽 병아리 스티커 -->
+          <svg class="sticker-char sticker-chick" viewBox="0 0 140 150" fill="none" aria-hidden="true">
+            <path d="M66 35 Q70 20 76 32 Q82 22 83 36" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <ellipse cx="70" cy="80" rx="42" ry="39" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"/>
+            <ellipse cx="32" cy="86" rx="10" ry="15" transform="rotate(20 32 86)" fill="#FDE68A" stroke="#F59E0B" stroke-width="2.6"/>
+            <ellipse cx="108" cy="86" rx="10" ry="15" transform="rotate(-20 108 86)" fill="#FDE68A" stroke="#F59E0B" stroke-width="2.6"/>
+            <circle cx="53" cy="76" r="4.6" fill="#3B2442"/>
+            <circle cx="87" cy="76" r="4.6" fill="#3B2442"/>
+            <circle cx="51.5" cy="74.5" r="1.5" fill="#FFFFFF"/>
+            <circle cx="85.5" cy="74.5" r="1.5" fill="#FFFFFF"/>
+            <ellipse cx="42" cy="84" rx="6" ry="3.8" fill="#F9A8D4" opacity="0.85"/>
+            <ellipse cx="98" cy="84" rx="6" ry="3.8" fill="#F9A8D4" opacity="0.85"/>
+            <polygon points="64,84 76,84 70,92" fill="#F97316" stroke="#EA580C" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
           <div class="card-head">
             <h2 class="card-title">🧾 영수증 사진 업로드</h2>
             <span class="pill purple" id="receiptCountPill">0 / 30장</span>
@@ -956,6 +1013,17 @@
         </section>
 
         <section class="card">
+          <!-- 앞쪽 딸기 케이크 스티커 -->
+          <svg class="sticker-char sticker-cake" viewBox="0 0 140 150" fill="none" aria-hidden="true">
+            <path d="M70 24 C63 24 58 31 58 39 C58 46 70 50 70 50 C70 50 82 46 82 39 C82 31 77 24 70 24Z" fill="#EC4899" stroke="#BE185D" stroke-width="2.5"/>
+            <path d="M32 76 C32 60 48 52 70 52 C92 52 108 60 108 76 L108 112 C108 118 102 122 95 122 L45 122 C38 122 32 118 32 112 Z" fill="#FFF1F2" stroke="#E85D99" stroke-width="3"/>
+            <path d="M32 76 Q44 88 57 76 Q70 88 83 76 Q96 88 108 76" fill="#FBCFE8" stroke="#E85D99" stroke-width="2.5"/>
+            <circle cx="55" cy="98" r="4.2" fill="#3B2442"/>
+            <circle cx="85" cy="98" r="4.2" fill="#3B2442"/>
+            <ellipse cx="45" cy="104" rx="5.5" ry="3.2" fill="#F472B6" opacity="0.75"/>
+            <ellipse cx="95" cy="104" rx="5.5" ry="3.2" fill="#F472B6" opacity="0.75"/>
+            <path d="M65 103 Q70 108 75 103" stroke="#3B2442" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
           <div class="card-head">
             <h2 class="card-title">🍽️ 직접 입력 지출 내역</h2>
             <button type="button" class="btn btn-soft" id="btnAddExpense" style="padding: 6px 11px; font-size: 0.8rem;">+ 내역 추가</button>
@@ -971,6 +1039,17 @@
       <!-- 오른쪽 열: 계좌 & 정산 공지 + 모임 사진 카드뉴스 -->
       <div class="col">
         <section class="card">
+          <!-- 앞쪽 별 요정 스티커 -->
+          <svg class="sticker-char sticker-star" viewBox="0 0 140 150" fill="none" aria-hidden="true">
+            <path d="M70 22 L84 52 L116 56 L92 78 L98 110 L70 94 L42 110 L48 78 L24 56 L56 52 Z" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="57" cy="68" r="4.3" fill="#3B2442"/>
+            <circle cx="83" cy="68" r="4.3" fill="#3B2442"/>
+            <circle cx="55.5" cy="66.5" r="1.4" fill="#FFFFFF"/>
+            <circle cx="81.5" cy="66.5" r="1.4" fill="#FFFFFF"/>
+            <ellipse cx="48" cy="75" rx="5.5" ry="3.4" fill="#F9A8D4" opacity="0.85"/>
+            <ellipse cx="92" cy="75" rx="5.5" ry="3.4" fill="#F9A8D4" opacity="0.85"/>
+            <path d="M65 75 Q70 80 75 75" stroke="#3B2442" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
           <div class="card-head">
             <h2 class="card-title">💌 계좌번호 & 단톡방 정산 공지</h2>
           </div>
