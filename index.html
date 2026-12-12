@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>모임 회비 N빵 정산기</title>
+  <style>
+    :root {
+      --bg: #fdf6f9;
+      --bg-grad-1: #fde8f2;
+      --bg-grad-2: #efe6fc;
+      --surface: #ffffff;
+      --surface-soft: #fcf7fb;
+      --border: #efd8eb;
+      --border-strong: #dfb5db;
+      --text: #342138;
+      --text-sub: #7a5c7e;
+      --text-muted: #a588a9;
+      --pink: #e85d99;
+      --pink-soft: #fdebf3;
+      --purple: #8b5cf6;
+      --purple-deep: #6d3fd1;
+      --purple-soft: #f2ebfe;
+      --accent-grad: linear-gradient(135deg, #ec5a9b 0%, #8b5cf6 100%);
+      --shadow: 0 8px 24px rgba(139, 92, 246, 0.08), 0 2px 6px rgba(232, 93, 153, 0.06);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      --font-display: 'Jua', 'Pretendard', sans-serif;
+      --font-serif: 'Hahmlet', 'Pretendard', serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 10% 0%, var(--bg-grad-1) 0%, transparent 45%),
+                  radial-gradient(circle at 95% 10%, var(--bg-grad-2) 0%, transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    body {
+      padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Animated cute background characters */
+    .bg-characters {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-char {
+      position: absolute;
+      opacity: 0.45;
+      filter: drop-shadow(0 8px 18px rgba(139, 92, 246, 0.14));
+      will-change: transform;
+    }
+    .bg-char.c1 {
+      top: 18px;
+      left: -14px;
+      width: 118px;
+      animation: floatSlow 6.2s ease-in-out infinite;
+    }
+    .bg-char.c2 {
+      top: 70px;
+      right: -12px;
+      width: 112px;
+      animation: floatReverse 7s ease-in-out infinite;
+    }
+    .bg-char.c3 {
+      bottom: 54px;
+      left: -10px;
+      width: 120px;
+      animation: bobGentle 6.6s ease-in-out infinite;
+    }
+    .bg-char.c4 {
+      bottom: 24px;
+      right: -10px;
+      width: 114px;
+      animation: floatSlow 7.4s ease-in-out infinite 0.8s;
+    }
+    .bg-sparkle {
+      position: absolute;
+      opacity: 0.55;
+      animation: twinkle 3.6s ease-in-out infinite;
+    }
+    .bg-sparkle.s1 { top: 24%; left: 6%; width: 22px; animation-delay: 0s; }
+    .bg-sparkle.s2 { top: 44%; right: 5%; width: 26px; animation-delay: 1.1s; }
+    .bg-sparkle.s3 { bottom: 28%; left: 8%; width: 20px; animation-delay: 2s; }
+    .bg-sparkle.s4 { top: 14%; right: 22%; width: 18px; animation-delay: 0.6s; }
+
+    @media (min-width: 960px) {
+      .bg-char { opacity: 0.62; }
+      .bg-char.c1 { left: 2.5%; top: 32px; width: 138px; }
+      .bg-char.c2 { right: 2.5%; top: 96px; width: 132px; }
+      .bg-char.c3 { left: 2%; bottom: 60px; width: 140px; }
+      .bg-char.c4 { right: 2.5%; bottom: 38px; width: 134px; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-14px) rotate(2deg); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(2deg); }
+      50% { transform: translateY(12px) rotate(-3deg); }
+    }
+    @keyframes bobGentle {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.35; }
+      50% { transform: scale(1.18) rotate(12deg); opacity: 0.78; }
+    }
+
+    header.hero {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(239, 216, 235, 0.9);
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .hero-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .hero-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(232, 93, 153, 0.25);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+
+    .btn-ghost-reset {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-ghost-reset:active { transform: scale(0.97); }
+
+    /* Summary sticky-like bar */
+    .summary-banner {
+      background: var(--accent-grad);
+      color: #fff;
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(139, 92, 246, 0.22);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .sum-item {
+      min-width: 0;
+    }
+    .sum-label {
+      font-size: 0.75rem;
+      opacity: 0.88;
+      margin-bottom: 3px;
+    }
+    .sum-value {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sum-value.big {
+      font-size: 1.38rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    section.card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(239, 216, 235, 0.95);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--pink-soft);
+      color: var(--pink);
+      white-space: nowrap;
+    }
+    .pill.purple {
+      background: var(--purple-soft);
+      color: var(--purple-deep);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--pink);
+      background: #fff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .row-2 { grid-template-columns: 1fr; }
+      .summary-banner { grid-template-columns: 1fr 1fr; }
+      .summary-banner .sum-item:last-child { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,0.22); padding-top: 8px; }
+    }
+
+    .inline-add {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .inline-add input { flex: 1; min-width: 0; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.15s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(232, 93, 153, 0.24);
+    }
+    .btn-soft {
+      background: var(--pink-soft);
+      color: var(--pink);
+    }
+    .btn-purple-soft {
+      background: var(--purple-soft);
+      color: var(--purple-deep);
+    }
+    .btn-outline {
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-sub);
+    }
+
+    /* Participant chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #fdebf3, #f3ecfe);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .chip button {
+      border: none;
+      background: rgba(122, 92, 126, 0.16);
+      color: var(--text);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Manual expense rows */
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .expense-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-icon-del {
+      border: 1px solid var(--border);
+      background: #fff5f8;
+      color: #d64579;
+      width: 36px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Receipt uploader & grid */
+    .upload-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 2px dashed var(--border-strong);
+      background: linear-gradient(180deg, #fff9fc 0%, #f8f3ff 100%);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+    .upload-zone:hover {
+      border-color: var(--pink);
+      background: #fff5fa;
+    }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-icon {
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+    .upload-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .upload-desc {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .receipt-note {
+      margin-top: 8px;
+      font-size: 0.77rem;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      line-height: 1.45;
+    }
+
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 520px) {
+      .receipt-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .receipt-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .receipt-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f0e4ef;
+      cursor: pointer;
+    }
+    .receipt-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .receipt-idx {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: rgba(52, 33, 56, 0.72);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .receipt-del {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+      color: #d64579;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .receipt-item input {
+      padding: 7px 8px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+      background: #fff;
+    }
+    .receipt-amount-input {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .subtotal-bar {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--purple-deep);
+    }
+
+    /* Notice box */
+    .notice-preview {
+      width: 100%;
+      min-height: 165px;
+      resize: vertical;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      background: #fffafc;
+      margin-top: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-row .btn { flex: 1; }
+
+    /* Card news section */
+    .msg-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-btn.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .theme-pills {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .theme-dot {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text-sub);
+      font-family: inherit;
+    }
+    .theme-dot.active {
+      border-color: var(--pink);
+      background: var(--pink-soft);
+      color: var(--pink);
+    }
+
+    .canvas-wrap {
+      margin-top: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #faf2f8;
+      display: grid;
+      place-items: center;
+    }
+    canvas#cardCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-width: 440px;
+    }
+
+    /* Modal for zoom receipt */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 18, 38, 0.76);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 999;
+    }
+    .modal.open { display: grid; }
+    .modal-inner {
+      background: #fff;
+      border-radius: 18px;
+      padding: 12px;
+      max-width: 92vw;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .modal-inner img {
+      max-width: 100%;
+      max-height: 74vh;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #342138;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-characters" aria-hidden="true">
+    <!-- 1. 파스텔 핑크 토끼 캐릭터 (하트 코인) -->
+    <svg class="bg-char c1" viewBox="0 0 140 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="48" cy="34" rx="13" ry="28" transform="rotate(-10 48 34)" fill="#FFD4E5" stroke="#E88EB5" stroke-width="2.5"/>
+      <ellipse cx="48" cy="36" rx="6.5" ry="18" transform="rotate(-10 48 36)" fill="#FFAACB"/>
+      <ellipse cx="90" cy="34" rx="13" ry="28" transform="rotate(10 90 34)" fill="#FFD4E5" stroke="#E88EB5" stroke-width="2.5"/>
+      <ellipse cx="90" cy="36" rx="6.5" ry="18" transform="rotate(10 90 36)" fill="#FFAACB"/>
+      <ellipse cx="70" cy="84" rx="44" ry="38" fill="#FFE6F0" stroke="#E88EB5" stroke-width="2.5"/>
+      <circle cx="53" cy="80" r="4.5" fill="#4A2E4B"/>
+      <circle cx="87" cy="80" r="4.5" fill="#4A2E4B"/>
+      <circle cx="51.5" cy="78.5" r="1.5" fill="#FFFFFF"/>
+      <circle cx="85.5" cy="78.5" r="1.5" fill="#FFFFFF"/>
+      <ellipse cx="44" cy="88" rx="6.5" ry="4" fill="#FFA4C8" opacity="0.7"/>
+      <ellipse cx="96" cy="88" rx="6.5" ry="4" fill="#FFA4C8" opacity="0.7"/>
+      <path d="M64 87 Q70 93 76 87" stroke="#4A2E4B" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="70" cy="122" r="22" fill="#FFE8A3" stroke="#E8A848" stroke-width="2.5"/>
+      <path d="M70 113 C67 110 61 112 61 117 C61 122 70 128 70 128 C70 128 79 122 79 117 C79 112 73 110 70 113Z" fill="#EC5A9B"/>
+    </svg>
+
+    <!-- 2. 라벤더 고양이 캐릭터 (영수증 & 별) -->
+    <svg class="bg-char c2" viewBox="0 0 140 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M36 62 L30 28 L60 44 Z" fill="#E8DBFF" stroke="#A78BFA" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M104 62 L110 28 L80 44 Z" fill="#E8DBFF" stroke="#A78BFA" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M39 54 L36 36 L53 45 Z" fill="#C4B5FD"/>
+      <path d="M101 54 L104 36 L87 45 Z" fill="#C4B5FD"/>
+      <ellipse cx="70" cy="82" rx="44" ry="37" fill="#F3ECFF" stroke="#A78BFA" stroke-width="2.5"/>
+      <circle cx="54" cy="78" r="4.5" fill="#3B2442"/>
+      <circle cx="86" cy="78" r="4.5" fill="#3B2442"/>
+      <circle cx="52.5" cy="76.5" r="1.5" fill="#FFFFFF"/>
+      <circle cx="84.5" cy="76.5" r="1.5" fill="#FFFFFF"/>
+      <ellipse cx="43" cy="86" rx="6" ry="3.8" fill="#F4A2C8" opacity="0.7"/>
+      <ellipse cx="97" cy="86" rx="6" ry="3.8" fill="#F4A2C8" opacity="0.7"/>
+      <path d="M65 84 Q70 89 75 84" stroke="#3B2442" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="49" y="106" width="42" height="30" rx="6" fill="#FFFFFF" stroke="#A78BFA" stroke-width="2.5"/>
+      <line x1="57" y1="115" x2="83" y2="115" stroke="#C4B5FD" stroke-width="3" stroke-linecap="round"/>
+      <line x1="57" y1="123" x2="77" y2="123" stroke="#F472B6" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+
+    <!-- 3. 파스텔 곰돌이 캐릭터 (사진 프레임) -->
+    <svg class="bg-char c3" viewBox="0 0 140 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="38" cy="48" r="15" fill="#FDE2EE" stroke="#E589B2" stroke-width="2.5"/>
+      <circle cx="38" cy="48" r="8" fill="#FBB6D4"/>
+      <circle cx="102" cy="48" r="15" fill="#FDE2EE" stroke="#E589B2" stroke-width="2.5"/>
+      <circle cx="102" cy="48" r="8" fill="#FBB6D4"/>
+      <ellipse cx="70" cy="82" rx="45" ry="39" fill="#FFF0F6" stroke="#E589B2" stroke-width="2.5"/>
+      <ellipse cx="70" cy="88" rx="16" ry="12" fill="#FFFFFF"/>
+      <circle cx="53" cy="76" r="4.3" fill="#4A2E4B"/>
+      <circle cx="87" cy="76" r="4.3" fill="#4A2E4B"/>
+      <ellipse cx="70" cy="84" rx="4.5" ry="3.2" fill="#E85D99"/>
+      <path d="M65 90 Q70 94 75 90" stroke="#4A2E4B" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="46" y="109" width="48" height="32" rx="8" fill="#E9D5FF" stroke="#9D4EDD" stroke-width="2.5"/>
+      <circle cx="70" cy="125" r="8" fill="#FFFFFF" stroke="#9D4EDD" stroke-width="2.2"/>
+    </svg>
+
+    <!-- 4. 구름 요정 캐릭터 (하트 풍선) -->
+    <svg class="bg-char c4" viewBox="0 0 140 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 96 C26 96 18 85 22 72 C24 63 32 58 40 58 C44 43 58 34 74 36 C89 38 100 49 102 62 C113 63 122 73 120 85 C118 96 108 102 96 102 L44 102 Z" fill="#F6EEFF" stroke="#A78BFA" stroke-width="2.5"/>
+      <circle cx="56" cy="74" r="4" fill="#4A2E4B"/>
+      <circle cx="84" cy="74" r="4" fill="#4A2E4B"/>
+      <ellipse cx="47" cy="81" rx="5.5" ry="3.5" fill="#F9A8D4" opacity="0.8"/>
+      <ellipse cx="93" cy="81" rx="5.5" ry="3.5" fill="#F9A8D4" opacity="0.8"/>
+      <path d="M65 80 Q70 85 75 80" stroke="#4A2E4B" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M70 116 C65 110 56 113 56 121 C56 128 70 137 70 137 C70 137 84 128 84 121 C84 113 75 110 70 116Z" fill="#F472B6"/>
+    </svg>
+
+    <!-- 반짝이 포인트 -->
+    <svg class="bg-sparkle s1" viewBox="0 0 24 24" fill="#F472B6"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5Z"/></svg>
+    <svg class="bg-sparkle s2" viewBox="0 0 24 24" fill="#A78BFA"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5Z"/></svg>
+    <svg class="bg-sparkle s3" viewBox="0 0 24 24" fill="#EC4899"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    <svg class="bg-sparkle s4" viewBox="0 0 24 24" fill="#C084FC"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5Z"/></svg>
+  </div>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-title-wrap">
+        <div class="hero-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="11" fill="#FFF" fill-opacity="0.24"/>
+            <path d="M8 10.5C8 9.1 9.1 8 10.5 8H17.5C18.9 8 20 9.1 20 10.5V19.5L17.5 18L15.2 19.5L14 18.2L12.8 19.5L10.5 18L8 19.5V10.5Z" fill="#FFFFFF"/>
+            <circle cx="12" cy="12.5" r="1.1" fill="#E85D99"/>
+            <circle cx="16" cy="12.5" r="1.1" fill="#8B5cf6"/>
+            <path d="M12.2 15C13 15.8 15 15.8 15.8 15" stroke="#E85D99" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>모임 회비 N빵 정산기</h1>
+          <p class="hero-sub">영수증 합산 · 정산 공지 복사 · 감사 카드뉴스까지 한 번에</p>
+        </div>
+      </div>
+      <button type="button" class="btn-ghost-reset" id="btnResetAll">새 모임</button>
+    </header>
+
+    <div class="summary-banner" aria-live="polite">
+      <div class="sum-item">
+        <div class="sum-label">총 지출 합계</div>
+        <div class="sum-value" id="sumTotal">0원</div>
+      </div>
+      <div class="sum-item">
+        <div class="sum-label">참석 인원</div>
+        <div class="sum-value" id="sumCount">0명</div>
+      </div>
+      <div class="sum-item">
+        <div class="sum-label">1인당 내야 할 금액</div>
+        <div class="sum-value big" id="sumPerPerson">0원</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- 왼쪽 열: 모임 정보 + 영수증 + 지출 내역 -->
+      <div class="col">
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">📅 모임 정보 & 참석자</h2>
+            <span class="pill" id="memberCountPill">0명</span>
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="meetingTitle">모임 이름</label>
+              <input type="text" id="meetingTitle" placeholder="예: 연말 송년 모임" />
+            </div>
+            <div>
+              <label class="field-label" for="meetingDate">모임 날짜</label>
+              <input type="date" id="meetingDate" />
+            </div>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <label class="field-label" for="meetingPlace">모임 장소 (선택)</label>
+            <input type="text" id="meetingPlace" placeholder="예: 합천 해인사, 부산 서면" />
+          </div>
+
+          <div style="margin-top: 12px;">
+            <label class="field-label" for="memberInput">참석자 이름 (쉼표 · 가운뎃점 · 띄어쓰기로 여러 명 입력)</label>
+            <div class="inline-add">
+              <input type="text" id="memberInput" placeholder="예: 지수 · 은주 · 미옥" />
+              <button type="button" class="btn btn-soft" id="btnAddMember">추가</button>
+            </div>
+            <div class="chips" id="memberChips"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">🧾 영수증 사진 업로드</h2>
+            <span class="pill purple" id="receiptCountPill">0 / 30장</span>
+          </div>
+
+          <label class="upload-zone" for="receiptInput">
+            <input type="file" id="receiptInput" accept="image/*" multiple />
+            <div class="upload-icon">📸</div>
+            <div class="upload-title">영수증 사진 올리기 (최대 30장)</div>
+            <div class="upload-desc">한 번에 여러 장을 고르거나 나눠서 추가할 수 있어요</div>
+          </label>
+
+          <div class="receipt-note">
+            올린 영수증 사진 아래에 금액을 적어 주시면 <strong>모든 영수증 금액이 자동으로 합산</strong>되어 1인당 금액으로 나뉩니다.
+          </div>
+
+          <div class="receipt-grid" id="receiptGrid"></div>
+
+          <div class="subtotal-bar">
+            <span>영수증 <span id="receiptSubCount">0</span>장 합계</span>
+            <span id="receiptSubTotal" style="font-family: var(--font-mono);">0원</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">🍽️ 직접 입력 지출 내역</h2>
+            <button type="button" class="btn btn-soft" id="btnAddExpense" style="padding: 6px 11px; font-size: 0.8rem;">+ 내역 추가</button>
+          </div>
+          <div class="expense-list" id="expenseList"></div>
+          <div class="subtotal-bar">
+            <span>직접 입력 합계</span>
+            <span id="manualSubTotal" style="font-family: var(--font-mono);">0원</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- 오른쪽 열: 계좌 & 정산 공지 + 모임 사진 카드뉴스 -->
+      <div class="col">
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">💌 계좌번호 & 단톡방 정산 공지</h2>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="bankSelect">은행 선택</label>
+              <select id="bankSelect">
+                <option value="">은행을 선택하세요</option>
+                <option value="카카오뱅크">카카오뱅크</option>
+                <option value="토스뱅크">토스뱅크</option>
+                <option value="케이뱅크">케이뱅크</option>
+                <option value="BNK부산은행">BNK부산은행</option>
+                <option value="BNK경남은행">BNK경남은행</option>
+                <option value="NH농협은행">NH농협은행</option>
+                <option value="KB국민은행">KB국민은행</option>
+                <option value="신한은행">신한은행</option>
+                <option value="우리은행">우리은행</option>
+                <option value="하나은행">하나은행</option>
+                <option value="IBK기업은행">IBK기업은행</option>
+                <option value="SC제일은행">SC제일은행</option>
+                <option value="iM뱅크(대구)">iM뱅크(대구)</option>
+                <option value="수협은행">수협은행</option>
+                <option value="새마을금고">새마을금고</option>
+                <option value="신협">신협</option>
+                <option value="우체국">우체국</option>
+                <option value="기타">직접 입력</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="accountHolder">예금주 (선택)</label>
+              <input type="text" id="accountHolder" placeholder="예: 강지수" />
+            </div>
+          </div>
+
+          <div id="customBankWrap" style="display: none; margin-top: 10px;">
+            <label class="field-label" for="customBankInput">은행명 직접 입력</label>
+            <input type="text" id="customBankInput" placeholder="은행 이름을 입력하세요" />
+          </div>
+
+          <div style="margin-top: 10px;">
+            <label class="field-label" for="accountNumber">계좌번호</label>
+            <input type="text" id="accountNumber" placeholder="예: 3333-01-1234567" />
+          </div>
+
+          <textarea class="notice-preview" id="noticePreview" readonly></textarea>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnCopyNotice">📋 정산 공지 전체 선택 · 복사</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">🌸 모임 감사 카드뉴스 만들기</h2>
+            <span class="pill">PNG 저장</span>
+          </div>
+
+          <label class="upload-zone" for="groupPhotoInput" style="padding: 15px 12px;">
+            <input type="file" id="groupPhotoInput" accept="image/*" />
+            <div class="upload-icon">🖼️</div>
+            <div class="upload-title" id="groupPhotoLabel">모임 사진 업로드하기</div>
+            <div class="upload-desc">사진 아래에 모임 날짜가 작고 예쁘게 들어가요</div>
+          </label>
+
+          <div style="margin-top: 12px;">
+            <label class="field-label">카드뉴스 색상 분위기</label>
+            <div class="theme-pills" id="themePills">
+              <button type="button" class="theme-dot active" data-theme="blush">🌷 로즈 핑크</button>
+              <button type="button" class="theme-dot" data-theme="lavender">🪻 라벤더 보라</button>
+              <button type="button" class="theme-dot" data-theme="sunset">🌅 핑크·보라 그라데이션</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 12px;">
+            <label class="field-label">감사 메시지 문구 고르기</label>
+            <div class="msg-presets" id="msgPresets"></div>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <label class="field-label" for="cardMessageInput">메시지 직접 다듬기</label>
+            <textarea id="cardMessageInput" rows="2" placeholder="모임 감사 인사말을 적어 주세요"></textarea>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="cardCanvas" width="1080" height="1260"></canvas>
+          </div>
+
+          <div class="btn-row">
+            <a class="btn btn-primary" id="btnDownloadCard" download="moim-cardnews.png" href="#">⬇️ 카드뉴스 다운로드</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="imgModal">
+    <div class="modal-inner">
+      <button type="button" class="btn btn-outline" id="btnCloseModal" style="padding: 5px 12px; font-size: 0.8rem;">닫기</button>
+      <img id="modalImg" src="" alt="영수증 확대 보기" />
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const MAX_RECEIPTS = 30;
+      const STORAGE_PREFIX = 'moim_nbbang_v1_';
+
+      const PRESET_MESSAGES = [
+        '오늘 함께해서 정말 즐겁고 감사했습니다 🌸',
+        '웃음 가득했던 우리 모임, 다음에도 또 만나요 ✨',
+        '소중한 시간 함께해 주셔서 진심으로 고마워요 💜',
+        '좋은 사람들과 맛있는 음식 덕분에 행복한 하루였어요 🌷',
+        '함께한 오늘이 오래도록 따뜻한 기억으로 남길 바라요 🎀'
+      ];
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function saveKey(k, val) {
+        try {
+          localStorage.setItem(STORAGE_PREFIX + k, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function loadKey(k, fallback) {
+        try {
+          const raw = localStorage.getItem(STORAGE_PREFIX + k);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function normalizeMembers(arr) {
+        if (!Array.isArray(arr)) return ['강지수'];
+        const res = [];
+        arr.forEach((item) => {
+          const parts = String(item).split(/[,\n·•/|ㆍ\s]+/).map((s) => s.trim()).filter(Boolean);
+          res.push(...parts);
+        });
+        return res.length > 0 ? res : ['나'];
+      }
+
+      // State
+      let meetingTitle = loadKey('title', '우리 모임');
+      let meetingDate = loadKey('date', todayISO());
+      let meetingPlace = loadKey('place', '');
+      let members = normalizeMembers(loadKey('members', ['나']));
+      let expenses = loadKey('expenses', [{ id: 'e1', label: '1차 식사', amount: '' }]);
+      let receipts = loadKey('receipts', []); // { id, name, dataUrl, label, amount }
+      let bank = loadKey('bank', '');
+      let customBank = loadKey('customBank', '');
+      let accountHolder = loadKey('accountHolder', '');
+      let accountNumber = loadKey('accountNumber', '');
+      let cardTheme = loadKey('cardTheme', 'blush');
+      let cardMessage = loadKey('cardMessage', PRESET_MESSAGES[0]);
+      let groupPhotoDataUrl = loadKey('groupPhoto', '');
+
+      // Elements
+      const elTitle = document.getElementById('meetingTitle');
+      const elDate = document.getElementById('meetingDate');
+      const elPlace = document.getElementById('meetingPlace');
+      const elMemberInput = document.getElementById('memberInput');
+      const elMemberChips = document.getElementById('memberChips');
+      const elMemberCountPill = document.getElementById('memberCountPill');
+      const elExpenseList = document.getElementById('expenseList');
+      const elReceiptInput = document.getElementById('receiptInput');
+      const elReceiptGrid = document.getElementById('receiptGrid');
+      const elReceiptCountPill = document.getElementById('receiptCountPill');
+      const elReceiptSubCount = document.getElementById('receiptSubCount');
+      const elReceiptSubTotal = document.getElementById('receiptSubTotal');
+      const elManualSubTotal = document.getElementById('manualSubTotal');
+      const elSumTotal = document.getElementById('sumTotal');
+      const elSumCount = document.getElementById('sumCount');
+      const elSumPerPerson = document.getElementById('sumPerPerson');
+      const elBankSelect = document.getElementById('bankSelect');
+      const elCustomBankWrap = document.getElementById('customBankWrap');
+      const elCustomBankInput = document.getElementById('customBankInput');
+      const elAccountHolder = document.getElementById('accountHolder');
+      const elAccountNumber = document.getElementById('accountNumber');
+      const elNoticePreview = document.getElementById('noticePreview');
+      const elGroupPhotoInput = document.getElementById('groupPhotoInput');
+      const elGroupPhotoLabel = document.getElementById('groupPhotoLabel');
+      const elMsgPresets = document.getElementById('msgPresets');
+      const elCardMessageInput = document.getElementById('cardMessageInput');
+      const elCanvas = document.getElementById('cardCanvas');
+      const elDownloadBtn = document.getElementById('btnDownloadCard');
+      const elModal = document.getElementById('imgModal');
+      const elModalImg = document.getElementById('modalImg');
+      const elToast = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove('show'), 2200);
+      }
+
+      function formatWon(n) {
+        return Number(n || 0).toLocaleString('ko-KR') + '원';
+      }
+
+      function formatDateKorFull(iso) {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('-').map(Number);
+        if (!y || !m || !d) return iso;
+        const dt = new Date(y, m - 1, d);
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        const dow = days[dt.getDay()];
+        return `${y}년 ${m}월 ${d}일 (${dow})`;
+      }
+
+      function parseWonInput(str) {
+        const digits = String(str || '').replace(/[^0-9]/g, '');
+        return digits ? Number(digits) : 0;
+      }
+
+      function resizeImage(file, maxSide, quality) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w >= h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
+              }
+              const c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function getBankName() {
+        if (bank === '기타') return customBank.trim();
+        return bank;
+      }
+
+      function computeTotals() {
+        const receiptSum = receipts.reduce((acc, r) => acc + parseWonInput(r.amount), 0);
+        const manualSum = expenses.reduce((acc, e) => acc + parseWonInput(e.amount), 0);
+        const total = receiptSum + manualSum;
+        const count = members.length;
+        const perPerson = count > 0 ? Math.ceil(total / count) : 0;
+        return { receiptSum, manualSum, total, count, perPerson };
+      }
+
+      function updateSummaryAndNotice() {
+        const { receiptSum, manualSum, total, count, perPerson } = computeTotals();
+        elReceiptSubCount.textContent = String(receipts.length);
+        elReceiptSubTotal.textContent = formatWon(receiptSum);
+        elManualSubTotal.textContent = formatWon(manualSum);
+        elSumTotal.textContent = formatWon(total);
+        elSumCount.textContent = `${count}명`;
+        elSumPerPerson.textContent = formatWon(perPerson);
+        elMemberCountPill.textContent = `${count}명`;
+        elReceiptCountPill.textContent = `${receipts.length} / ${MAX_RECEIPTS}장`;
+
+        const titleStr = (meetingTitle || '모임').trim();
+        const dateStr = formatDateKorFull(meetingDate);
+        const placeStr = (meetingPlace || '').trim();
+        const lines = [];
+        lines.push(`[${titleStr} 정산 안내]`);
+        if (dateStr) lines.push(`📅 날짜: ${dateStr}`);
+        if (placeStr) lines.push(`📍 장소: ${placeStr}`);
+        if (count > 0) lines.push(`👥 참석자(${count}명): ${members.join(', ')}`);
+
+        const detailLines = [];
+        receipts.forEach((r, idx) => {
+          const amt = parseWonInput(r.amount);
+          if (amt > 0) {
+            const label = (r.label || '').trim() || `영수증 ${idx + 1}`;
+            detailLines.push(`  · ${label}: ${formatWon(amt)}`);
+          }
+        });
+        expenses.forEach((e) => {
+          const amt = parseWonInput(e.amount);
+          if (amt > 0) {
+            const label = (e.label || '').trim() || '기타 지출';
+            detailLines.push(`  · ${label}: ${formatWon(amt)}`);
+          }
+        });
+
+        if (detailLines.length > 0) {
+          lines.push(`🧾 지출 내역:`);
+          lines.push(...detailLines);
+        }
+
+        lines.push(`💰 총 지출: ${formatWon(total)}`);
+        lines.push(`✨ 1인당 금액: ${formatWon(perPerson)}`);
+
+        const bankName = getBankName();
+        const accNum = accountNumber.trim();
+        const holder = accountHolder.trim();
+        if (bankName || accNum) {
+          const bankPart = [bankName, accNum].filter(Boolean).join(' ');
+          const holderPart = holder ? ` (${holder})` : '';
+          lines.push(`🏦 입금 계좌: ${bankPart}${holderPart}`);
+        }
+        lines.push('');
+        lines.push('오늘 함께해서 즐거웠습니다. 편하실 때 입금 부탁드려요! 💜');
+
+        elNoticePreview.value = lines.join('\n');
+      }
+
+      function renderMembers() {
+        elMemberChips.innerHTML = '';
+        members.forEach((name, idx) => {
+          const span = document.createElement('span');
+          span.className = 'chip';
+          span.textContent = name;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = '×';
+          btn.ariaLabel = `${name} 삭제`;
+          btn.addEventListener('click', () => {
+            members.splice(idx, 1);
+            saveKey('members', members);
+            renderMembers();
+            updateSummaryAndNotice();
+          });
+          span.appendChild(btn);
+          elMemberChips.appendChild(span);
+        });
+      }
+
+      function renderExpenses() {
+        elExpenseList.innerHTML = '';
+        expenses.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'expense-row';
+
+          const inpLabel = document.createElement('input');
+          inpLabel.type = 'text';
+          inpLabel.placeholder = '항목 (예: 카페)';
+          inpLabel.value = item.label || '';
+          inpLabel.addEventListener('input', () => {
+            item.label = inpLabel.value;
+            saveKey('expenses', expenses);
+            updateSummaryAndNotice();
+          });
+
+          const inpAmount = document.createElement('input');
+          inpAmount.type = 'text';
+          inpAmount.inputMode = 'numeric';
+          inpAmount.placeholder = '금액(원)';
+          inpAmount.value = item.amount ? Number(parseWonInput(item.amount)).toLocaleString('ko-KR') : '';
+          inpAmount.style.fontFamily = 'var(--font-mono)';
+          inpAmount.style.textAlign = 'right';
+          inpAmount.addEventListener('input', () => {
+            const num = parseWonInput(inpAmount.value);
+            item.amount = num > 0 ? num : '';
+            inpAmount.value = num > 0 ? num.toLocaleString('ko-KR') : '';
+            saveKey('expenses', expenses);
+            updateSummaryAndNotice();
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-icon-del';
+          btnDel.textContent = '🗑';
+          btnDel.ariaLabel = '내역 삭제';
+          btnDel.addEventListener('click', () => {
+            expenses.splice(idx, 1);
+            saveKey('expenses', expenses);
+            renderExpenses();
+            updateSummaryAndNotice();
+          });
+
+          row.appendChild(inpLabel);
+          row.appendChild(inpAmount);
+          row.appendChild(btnDel);
+          elExpenseList.appendChild(row);
+        });
+      }
+
+      function renderReceipts() {
+        elReceiptGrid.innerHTML = '';
+        receipts.forEach((r, idx) => {
+          const card = document.createElement('div');
+          card.className = 'receipt-item';
+
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'receipt-thumb-wrap';
+
+          const img = document.createElement('img');
+          img.src = r.dataUrl;
+          img.alt = `영수증 ${idx + 1}`;
+          thumbWrap.addEventListener('click', (ev) => {
+            if (ev.target === btnDel) return;
+            elModalImg.src = r.dataUrl;
+            elModal.classList.add('open');
+          });
+
+          const badge = document.createElement('span');
+          badge.className = 'receipt-idx';
+          badge.textContent = `#${idx + 1}`;
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'receipt-del';
+          btnDel.textContent = '×';
+          btnDel.ariaLabel = `영수증 ${idx + 1} 삭제`;
+          btnDel.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            receipts.splice(idx, 1);
+            saveKey('receipts', receipts);
+            renderReceipts();
+            updateSummaryAndNotice();
+          });
+
+          thumbWrap.appendChild(img);
+          thumbWrap.appendChild(badge);
+          thumbWrap.appendChild(btnDel);
+
+          const inpLabel = document.createElement('input');
+          inpLabel.type = 'text';
+          inpLabel.placeholder = `메모 (영수증 ${idx + 1})`;
+          inpLabel.value = r.label || '';
+          inpLabel.addEventListener('input', () => {
+            r.label = inpLabel.value;
+            saveKey('receipts', receipts);
+            updateSummaryAndNotice();
+          });
+
+          const inpAmount = document.createElement('input');
+          inpAmount.type = 'text';
+          inpAmount.inputMode = 'numeric';
+          inpAmount.className = 'receipt-amount-input';
+          inpAmount.placeholder = '금액 입력(원)';
+          inpAmount.value = r.amount ? Number(parseWonInput(r.amount)).toLocaleString('ko-KR') : '';
+          inpAmount.addEventListener('input', () => {
+            const num = parseWonInput(inpAmount.value);
+            r.amount = num > 0 ? num : '';
+            inpAmount.value = num > 0 ? num.toLocaleString('ko-KR') : '';
+            saveKey('receipts', receipts);
+            updateSummaryAndNotice();
+          });
+
+          card.appendChild(thumbWrap);
+          card.appendChild(inpLabel);
+          card.appendChild(inpAmount);
+          elReceiptGrid.appendChild(card);
+        });
+      }
+
+      // Card News Canvas Drawing
+      let loadedGroupImg = null;
+      function loadGroupImgAndDraw() {
+        if (!groupPhotoDataUrl) {
+          loadedGroupImg = null;
+          elGroupPhotoLabel.textContent = '모임 사진 업로드하기';
+          drawCardNews();
+          return;
+        }
+        elGroupPhotoLabel.textContent = '모임 사진 변경하기 (업로드 완료)';
+        const img = new Image();
+        img.onload = () => {
+          loadedGroupImg = img;
+          drawCardNews();
+        };
+        img.src = groupPhotoDataUrl;
+      }
+
+      function wrapLines(ctx, text, maxWidth) {
+        const paragraphs = (text || '').split('\n');
+        const result = [];
+        paragraphs.forEach((p) => {
+          let line = '';
+          for (const ch of p) {
+            const test = line + ch;
+            if (ctx.measureText(test).width > maxWidth && line) {
+              result.push(line);
+              line = ch;
+            } else {
+              line = test;
+            }
+          }
+          result.push(line);
+        });
+        return result;
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawCardNews() {
+        const W = 1080;
+        const H = 1260;
+        const ctx = elCanvas.getContext('2d');
+
+        // Background gradient by theme
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        if (cardTheme === 'lavender') {
+          grad.addColorStop(0, '#f4ecff');
+          grad.addColorStop(0.55, '#ede2fe');
+          grad.addColorStop(1, '#fbe9f5');
+        } else if (cardTheme === 'sunset') {
+          grad.addColorStop(0, '#ffd6ea');
+          grad.addColorStop(0.5, '#f2d9ff');
+          grad.addColorStop(1, '#e1d7ff');
+        } else {
+          grad.addColorStop(0, '#fff0f6');
+          grad.addColorStop(0.55, '#fde6f2');
+          grad.addColorStop(1, '#f3e9fe');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Inner white card frame (smaller outer margin for bigger photo)
+        const pad = 26;
+        const cardX = pad;
+        const cardY = pad;
+        const cardW = W - pad * 2;
+        const cardH = H - pad * 2;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(139, 92, 246, 0.14)';
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 10;
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 30);
+        ctx.fill();
+        ctx.restore();
+
+        // Top header: Title + Date + Place side by side cleanly
+        const titleText = (meetingTitle || '우리들의 소중한 모임').trim();
+        const dateStr = formatDateKorFull(meetingDate);
+        const placeStr = (meetingPlace || '').trim();
+        const metaParts = [dateStr, placeStr].filter(Boolean).join(' · ');
+
+        ctx.font = '700 28px Pretendard, sans-serif';
+        const pillText = `✿ ${titleText}`;
+        const pillW = Math.min(cardW - 60, ctx.measureText(pillText).width + 44);
+        const pillX = (W - pillW) / 2;
+        const pillY = cardY + 24;
+        const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+        pillGrad.addColorStop(0, '#fde5f1');
+        pillGrad.addColorStop(1, '#efe7fe');
+        ctx.fillStyle = pillGrad;
+        roundRectPath(ctx, pillX, pillY, pillW, 46, 23);
+        ctx.fill();
+
+        ctx.fillStyle = '#9d4edd';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pillText, W / 2, pillY + 24);
+
+        if (metaParts) {
+          ctx.fillStyle = '#7a5c7e';
+          ctx.font = '600 23px Pretendard, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(metaParts, W / 2, pillY + 56);
+        }
+
+        // Large Photo box (minimal padding so photo fills the card nicely)
+        const photoX = cardX + 22;
+        const photoY = pillY + (metaParts ? 94 : 64);
+        const photoW = cardW - 44;
+        const photoH = metaParts ? 765 : 790;
+
+        ctx.save();
+        roundRectPath(ctx, photoX, photoY, photoW, photoH, 22);
+        ctx.clip();
+
+        if (loadedGroupImg) {
+          const imgRatio = loadedGroupImg.width / loadedGroupImg.height;
+          const boxRatio = photoW / photoH;
+          let dw, dh, dx, dy;
+          if (imgRatio > boxRatio) {
+            dh = photoH;
+            dw = photoH * imgRatio;
+            dx = photoX - (dw - photoW) / 2;
+            dy = photoY;
+          } else {
+            dw = photoW;
+            dh = photoW / imgRatio;
+            dx = photoX;
+            dy = photoY - (dh - photoH) / 2;
+          }
+          ctx.drawImage(loadedGroupImg, dx, dy, dw, dh);
+        } else {
+          const phGrad = ctx.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
+          phGrad.addColorStop(0, '#fdf2f8');
+          phGrad.addColorStop(1, '#f3e8ff');
+          ctx.fillStyle = phGrad;
+          ctx.fillRect(photoX, photoY, photoW, photoH);
+          ctx.fillStyle = '#b983b8';
+          ctx.font = '600 30px Pretendard, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('위에서 모임 사진을 올리면 여기에 크게 표시돼요', W / 2, photoY + photoH / 2);
+        }
+        ctx.restore();
+
+        // Date text clearly visible right below the photo (centered)
+        if (dateStr) {
+          ctx.fillStyle = '#8b5cf6';
+          ctx.font = '700 24px Pretendard, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`📅 ${dateStr}${placeStr ? '  ·  📍 ' + placeStr : ''}`, W / 2, photoY + photoH + 20);
+        }
+
+        // Message area
+        const msgCenterY = photoY + photoH + 150;
+        ctx.fillStyle = '#3b2442';
+        ctx.font = '600 38px Hahmlet, Pretendard, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const lines = wrapLines(ctx, cardMessage || PRESET_MESSAGES[0], cardW - 90).slice(0, 3);
+        const lineHeight = 54;
+        const startY = msgCenterY - ((lines.length - 1) * lineHeight) / 2;
+        lines.forEach((line, i) => {
+          ctx.fillText(line, W / 2, startY + i * lineHeight);
+        });
+
+        // Subtle footer line
+        ctx.fillStyle = '#b48cb8';
+        ctx.font = '500 21px Pretendard, sans-serif';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('함께한 소중한 시간, 고맙습니다 ♥', W / 2, cardY + cardH - 22);
+
+        // Update download href
+        try {
+          const dataUrl = elCanvas.toDataURL('image/png');
+          elDownloadBtn.href = dataUrl;
+          elDownloadBtn.download = `모임카드뉴스_${meetingDate || 'today'}.png`;
+        } catch (e) {}
+      }
+
+      // Render presets
+      function renderPresets() {
+        elMsgPresets.innerHTML = '';
+        PRESET_MESSAGES.forEach((msg, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'preset-btn' + (cardMessage === msg ? ' active' : '');
+          b.textContent = `표현 ${idx + 1}`;
+          b.title = msg;
+          b.addEventListener('click', () => {
+            cardMessage = msg;
+            elCardMessageInput.value = msg;
+            saveKey('cardMessage', cardMessage);
+            renderPresets();
+            drawCardNews();
+          });
+          elMsgPresets.appendChild(b);
+        });
+      }
+
+      // Event bindings
+      elTitle.value = meetingTitle;
+      elTitle.addEventListener('input', () => {
+        meetingTitle = elTitle.value;
+        saveKey('title', meetingTitle);
+        updateSummaryAndNotice();
+        drawCardNews();
+      });
+
+      elDate.value = meetingDate;
+      elDate.addEventListener('change', () => {
+        meetingDate = elDate.value;
+        saveKey('date', meetingDate);
+        updateSummaryAndNotice();
+        drawCardNews();
+      });
+
+      elPlace.value = meetingPlace;
+      elPlace.addEventListener('input', () => {
+        meetingPlace = elPlace.value;
+        saveKey('place', meetingPlace);
+        updateSummaryAndNotice();
+        drawCardNews();
+      });
+
+      function addMembersFromInput() {
+        const raw = elMemberInput.value.trim();
+        if (!raw) return;
+        const parts = raw.split(/[,\n·•/|ㆍ\s]+/).map((s) => s.trim()).filter(Boolean);
+        if (parts.length === 0) return;
+        members.push(...parts);
+        elMemberInput.value = '';
+        saveKey('members', members);
+        renderMembers();
+        updateSummaryAndNotice();
+      }
+
+      document.getElementById('btnAddMember').addEventListener('click', addMembersFromInput);
+      elMemberInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addMembersFromInput();
+        }
+      });
+
+      document.getElementById('btnAddExpense').addEventListener('click', () => {
+        expenses.push({ id: 'e' + Date.now(), label: '', amount: '' });
+        saveKey('expenses', expenses);
+        renderExpenses();
+        updateSummaryAndNotice();
+      });
+
+      elReceiptInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (files.length === 0) return;
+
+        const remain = MAX_RECEIPTS - receipts.length;
+        if (remain <= 0) {
+          showToast(`영수증은 최대 ${MAX_RECEIPTS}장까지 올릴 수 있어요.`);
+          return;
+        }
+        const targetFiles = files.slice(0, remain);
+        if (files.length > remain) {
+          showToast(`최대 ${MAX_RECEIPTS}장까지여서 ${remain}장만 추가했어요.`);
+        }
+
+        for (const f of targetFiles) {
+          try {
+            const dataUrl = await resizeImage(f, 900, 0.72);
+            receipts.push({
+              id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6),
+              name: f.name,
+              dataUrl,
+              label: '',
+              amount: ''
+            });
+          } catch (err) {}
+        }
+        saveKey('receipts', receipts);
+        renderReceipts();
+        updateSummaryAndNotice();
+        showToast(`영수증 ${targetFiles.length}장을 올렸어요.`);
+      });
+
+      elBankSelect.value = bank;
+      elCustomBankWrap.style.display = bank === '기타' ? 'block' : 'none';
+      elBankSelect.addEventListener('change', () => {
+        bank = elBankSelect.value;
+        elCustomBankWrap.style.display = bank === '기타' ? 'block' : 'none';
+        saveKey('bank', bank);
+        updateSummaryAndNotice();
+      });
+
+      elCustomBankInput.value = customBank;
+      elCustomBankInput.addEventListener('input', () => {
+        customBank = elCustomBankInput.value;
+        saveKey('customBank', customBank);
+        updateSummaryAndNotice();
+      });
+
+      elAccountHolder.value = accountHolder;
+      elAccountHolder.addEventListener('input', () => {
+        accountHolder = elAccountHolder.value;
+        saveKey('accountHolder', accountHolder);
+        updateSummaryAndNotice();
+      });
+
+      elAccountNumber.value = accountNumber;
+      elAccountNumber.addEventListener('input', () => {
+        accountNumber = elAccountNumber.value;
+        saveKey('accountNumber', accountNumber);
+        updateSummaryAndNotice();
+      });
+
+      document.getElementById('btnCopyNotice').addEventListener('click', () => {
+        elNoticePreview.focus();
+        elNoticePreview.select();
+        elNoticePreview.setSelectionRange(0, elNoticePreview.value.length);
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        showToast(copied ? '정산 공지를 복사했어요!' : '문구를 전체 선택했어요. 길게 눌러 복사하세요.');
+      });
+
+      elGroupPhotoInput.addEventListener('change', async (e) => {
+        const file = (e.target.files || [])[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          groupPhotoDataUrl = await resizeImage(file, 1400, 0.85);
+          saveKey('groupPhoto', groupPhotoDataUrl);
+          loadGroupImgAndDraw();
+          showToast('모임 사진을 적용했어요!');
+        } catch (err) {
+          showToast('사진을 불러오지 못했어요.');
+        }
+      });
+
+      document.getElementById('themePills').addEventListener('click', (e) => {
+        const btn = e.target.closest('.theme-dot');
+        if (!btn) return;
+        cardTheme = btn.dataset.theme;
+        saveKey('cardTheme', cardTheme);
+        document.querySelectorAll('.theme-dot').forEach((d) => {
+          d.classList.toggle('active', d.dataset.theme === cardTheme);
+        });
+        drawCardNews();
+      });
+      document.querySelectorAll('.theme-dot').forEach((d) => {
+        d.classList.toggle('active', d.dataset.theme === cardTheme);
+      });
+
+      elCardMessageInput.value = cardMessage;
+      elCardMessageInput.addEventListener('input', () => {
+        cardMessage = elCardMessageInput.value;
+        saveKey('cardMessage', cardMessage);
+        renderPresets();
+        drawCardNews();
+      });
+
+      document.getElementById('btnCloseModal').addEventListener('click', () => {
+        elModal.classList.remove('open');
+      });
+      elModal.addEventListener('click', (e) => {
+        if (e.target === elModal) elModal.classList.remove('open');
+      });
+
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        meetingTitle = '우리 모임';
+        meetingDate = todayISO();
+        members = ['나'];
+        expenses = [{ id: 'e1', label: '1차 식사', amount: '' }];
+        receipts = [];
+        groupPhotoDataUrl = '';
+        saveKey('title', meetingTitle);
+        saveKey('date', meetingDate);
+        saveKey('members', members);
+        saveKey('expenses', expenses);
+        saveKey('receipts', receipts);
+        saveKey('groupPhoto', groupPhotoDataUrl);
+        elTitle.value = meetingTitle;
+        elDate.value = meetingDate;
+        renderMembers();
+        renderExpenses();
+        renderReceipts();
+        updateSummaryAndNotice();
+        loadGroupImgAndDraw();
+        showToast('새 모임으로 초기화했어요.');
+      });
+
+      // Init
+      renderMembers();
+      renderExpenses();
+      renderReceipts();
+      renderPresets();
+      updateSummaryAndNotice();
+      loadGroupImgAndDraw();
+    })();
+  </script>
+</body>
+</html>
