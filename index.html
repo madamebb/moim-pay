@@ -129,7 +129,8 @@
     }
 
     header.hero {
-      background: rgba(255, 255, 255, 0.86);
+      position: relative;
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(239, 216, 235, 0.9);
@@ -141,6 +142,45 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 16px;
+    }
+
+    /* Foreground floating mascot stickers (never block clicks) */
+    .sticker-char {
+      position: absolute;
+      pointer-events: none;
+      z-index: 8;
+      filter: drop-shadow(0 6px 12px rgba(139, 92, 246, 0.22));
+      will-change: transform;
+    }
+    .sticker-bunny {
+      width: 58px;
+      right: 78px;
+      top: -22px;
+      animation: floatSlow 4.8s ease-in-out infinite;
+    }
+    .sticker-cat {
+      width: 54px;
+      right: -8px;
+      bottom: -18px;
+      animation: floatReverse 5.2s ease-in-out infinite;
+    }
+    .sticker-bear {
+      width: 60px;
+      right: 12px;
+      top: -24px;
+      animation: bobGentle 5s ease-in-out infinite;
+    }
+    .sticker-cloud {
+      width: 56px;
+      left: -10px;
+      bottom: -20px;
+      animation: floatSlow 5.6s ease-in-out infinite 0.4s;
+    }
+    @media (max-width: 480px) {
+      .sticker-bunny { width: 48px; right: 74px; top: -18px; }
+      .sticker-cat { width: 46px; right: -4px; bottom: -16px; }
+      .sticker-bear { width: 52px; right: 8px; top: -20px; }
+      .sticker-cloud { width: 48px; left: -6px; bottom: -16px; }
     }
 
     .hero-title-wrap {
@@ -194,6 +234,7 @@
 
     /* Summary sticky-like bar */
     .summary-banner {
+      position: relative;
       background: var(--accent-grad);
       color: #fff;
       border-radius: 20px;
@@ -251,6 +292,7 @@
     }
 
     section.card {
+      position: relative;
       background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -802,9 +844,44 @@
         </div>
       </div>
       <button type="button" class="btn-ghost-reset" id="btnResetAll">새 모임</button>
+      <!-- 앞쪽 토끼 스티커 -->
+      <svg class="sticker-char sticker-bunny" viewBox="0 0 140 150" fill="none" aria-hidden="true">
+        <ellipse cx="48" cy="34" rx="13" ry="28" transform="rotate(-10 48 34)" fill="#FFD4E5" stroke="#E85D99" stroke-width="3"/>
+        <ellipse cx="48" cy="36" rx="6.5" ry="18" transform="rotate(-10 48 36)" fill="#FFAACB"/>
+        <ellipse cx="90" cy="34" rx="13" ry="28" transform="rotate(10 90 34)" fill="#FFD4E5" stroke="#E85D99" stroke-width="3"/>
+        <ellipse cx="90" cy="36" rx="6.5" ry="18" transform="rotate(10 90 36)" fill="#FFAACB"/>
+        <ellipse cx="70" cy="84" rx="44" ry="38" fill="#FFF0F6" stroke="#E85D99" stroke-width="3"/>
+        <circle cx="53" cy="80" r="4.8" fill="#3B2442"/>
+        <circle cx="87" cy="80" r="4.8" fill="#3B2442"/>
+        <circle cx="51.5" cy="78.5" r="1.6" fill="#FFFFFF"/>
+        <circle cx="85.5" cy="78.5" r="1.6" fill="#FFFFFF"/>
+        <ellipse cx="44" cy="88" rx="6.5" ry="4" fill="#FFA4C8" opacity="0.8"/>
+        <ellipse cx="96" cy="88" rx="6.5" ry="4" fill="#FFA4C8" opacity="0.8"/>
+        <path d="M64 87 Q70 93 76 87" stroke="#3B2442" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="70" cy="122" r="22" fill="#FFE8A3" stroke="#E8A848" stroke-width="2.8"/>
+        <path d="M70 113 C67 110 61 112 61 117 C61 122 70 128 70 128 C70 128 79 122 79 117 C79 112 73 110 70 113Z" fill="#EC5A9B"/>
+      </svg>
     </header>
 
     <div class="summary-banner" aria-live="polite">
+      <!-- 앞쪽 고양이 스티커 -->
+      <svg class="sticker-char sticker-cat" viewBox="0 0 140 150" fill="none" aria-hidden="true">
+        <path d="M36 62 L30 28 L60 44 Z" fill="#E8DBFF" stroke="#8B5CF6" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M104 62 L110 28 L80 44 Z" fill="#E8DBFF" stroke="#8B5CF6" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M39 54 L36 36 L53 45 Z" fill="#C4B5FD"/>
+        <path d="M101 54 L104 36 L87 45 Z" fill="#C4B5FD"/>
+        <ellipse cx="70" cy="82" rx="44" ry="37" fill="#F8F3FF" stroke="#8B5CF6" stroke-width="3"/>
+        <circle cx="54" cy="78" r="4.8" fill="#3B2442"/>
+        <circle cx="86" cy="78" r="4.8" fill="#3B2442"/>
+        <circle cx="52.5" cy="76.5" r="1.6" fill="#FFFFFF"/>
+        <circle cx="84.5" cy="76.5" r="1.6" fill="#FFFFFF"/>
+        <ellipse cx="43" cy="86" rx="6" ry="3.8" fill="#F4A2C8" opacity="0.8"/>
+        <ellipse cx="97" cy="86" rx="6" ry="3.8" fill="#F4A2C8" opacity="0.8"/>
+        <path d="M65 84 Q70 89 75 84" stroke="#3B2442" stroke-width="2.6" stroke-linecap="round"/>
+        <rect x="49" y="106" width="42" height="30" rx="6" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2.8"/>
+        <line x1="57" y1="115" x2="83" y2="115" stroke="#C4B5FD" stroke-width="3" stroke-linecap="round"/>
+        <line x1="57" y1="123" x2="77" y2="123" stroke="#F472B6" stroke-width="3" stroke-linecap="round"/>
+      </svg>
       <div class="sum-item">
         <div class="sum-label">총 지출 합계</div>
         <div class="sum-value" id="sumTotal">0원</div>
@@ -947,6 +1024,30 @@
         </section>
 
         <section class="card">
+          <!-- 앞쪽 곰돌이 & 구름 스티커 -->
+          <svg class="sticker-char sticker-bear" viewBox="0 0 140 150" fill="none" aria-hidden="true">
+            <circle cx="38" cy="48" r="15" fill="#FDE2EE" stroke="#E85D99" stroke-width="3"/>
+            <circle cx="38" cy="48" r="8" fill="#FBB6D4"/>
+            <circle cx="102" cy="48" r="15" fill="#FDE2EE" stroke="#E85D99" stroke-width="3"/>
+            <circle cx="102" cy="48" r="8" fill="#FBB6D4"/>
+            <ellipse cx="70" cy="82" rx="45" ry="39" fill="#FFF0F6" stroke="#E85D99" stroke-width="3"/>
+            <ellipse cx="70" cy="88" rx="16" ry="12" fill="#FFFFFF"/>
+            <circle cx="53" cy="76" r="4.6" fill="#3B2442"/>
+            <circle cx="87" cy="76" r="4.6" fill="#3B2442"/>
+            <ellipse cx="70" cy="84" rx="4.5" ry="3.2" fill="#E85D99"/>
+            <path d="M65 90 Q70 94 75 90" stroke="#3B2442" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="46" y="109" width="48" height="32" rx="8" fill="#E9D5FF" stroke="#8B5CF6" stroke-width="2.8"/>
+            <circle cx="70" cy="125" r="8" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2.4"/>
+          </svg>
+          <svg class="sticker-char sticker-cloud" viewBox="0 0 140 150" fill="none" aria-hidden="true">
+            <path d="M40 96 C26 96 18 85 22 72 C24 63 32 58 40 58 C44 43 58 34 74 36 C89 38 100 49 102 62 C113 63 122 73 120 85 C118 96 108 102 96 102 L44 102 Z" fill="#F6EEFF" stroke="#8B5CF6" stroke-width="3"/>
+            <circle cx="56" cy="74" r="4.3" fill="#3B2442"/>
+            <circle cx="84" cy="74" r="4.3" fill="#3B2442"/>
+            <ellipse cx="47" cy="81" rx="5.5" ry="3.5" fill="#F9A8D4" opacity="0.85"/>
+            <ellipse cx="93" cy="81" rx="5.5" ry="3.5" fill="#F9A8D4" opacity="0.85"/>
+            <path d="M65 80 Q70 85 75 80" stroke="#3B2442" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M70 116 C65 110 56 113 56 121 C56 128 70 137 70 137 C70 137 84 128 84 121 C84 113 75 110 70 116Z" fill="#EC5A9B"/>
+          </svg>
           <div class="card-head">
             <h2 class="card-title">🌸 모임 감사 카드뉴스 만들기</h2>
             <span class="pill">PNG 저장</span>
